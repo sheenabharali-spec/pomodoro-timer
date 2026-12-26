@@ -203,6 +203,8 @@
     .timer-caption { color: var(--muted); font-size: 13px; font-weight: 550; }
 
     .timer-controls { display: flex; align-items: center; gap: 12px; }
+    .shortcut-hint { margin: 14px 0 0; color: var(--muted); font-size: 0.85rem; }
+    .shortcut-hint kbd { padding: 1px 6px; border: 1px solid var(--line); border-radius: 4px; background: var(--surface-muted); color: var(--text); font-family: inherit; font-size: 0.8rem; }
     .button {
       display: inline-flex;
       min-height: 48px;
@@ -424,6 +426,7 @@
               Reset
             </button>
           </div>
+          <p class="shortcut-hint">Press <kbd>Space</kbd> to start or pause, <kbd>R</kbd> to reset.</p>
         </section>
 
         <section class="panel task-panel" aria-labelledby="tasks-title">
@@ -594,7 +597,19 @@
       taskInput.focus();
     });
 
-    themeToggle.addEventListener("click", () => {
+    document.addEventListener("keydown", event => {
+        if (event.metaKey || event.ctrlKey || event.altKey) return;
+        const target = event.target;
+        if (target && (target.isContentEditable || ["INPUT", "TEXTAREA", "SELECT"].includes(target.tagName))) return;
+        if (event.code === "Space" || event.key === " ") {
+          event.preventDefault();
+          startPauseButton.click();
+        } else if (event.key === "r" || event.key === "R") {
+          document.getElementById("reset-timer").click();
+        }
+      });
+
+      themeToggle.addEventListener("click", () => {
       const isDark = document.documentElement.dataset.theme !== "dark";
       document.documentElement.dataset.theme = isDark ? "dark" : "light";
       themeToggle.setAttribute("aria-label", `Switch to ${isDark ? "light" : "dark"} mode`);
