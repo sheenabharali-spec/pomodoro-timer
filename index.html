@@ -485,6 +485,16 @@
     const taskSummary = document.getElementById("task-summary");
     const themeToggle = document.getElementById("theme-toggle");
     const themeIcon = document.getElementById("theme-icon");
+    const timerStatus = document.getElementById("timer-status");
+
+function announceStatus(message) {
+  if (!timerStatus) return;
+  timerStatus.textContent = "";
+  window.setTimeout(() => {
+    timerStatus.textContent = message;
+  }, 50);
+}
+
     let remainingSeconds = focusDuration;
     let timerInterval = null;
     const tasks = [];
@@ -508,41 +518,48 @@
       }
     }
 
-    function finishTimer() {
-      window.clearInterval(timerInterval);
-      timerInterval = null;
-      setTimerRunning(false);
-      startPauseLabel.textContent = "Start again";
-    }
+function finishTimer() {
+  window.clearInterval(timerInterval);
+  timerInterval = null;
+  setTimerRunning(false);
+  startPauseLabel.textContent = "Start again";
+  announceStatus("Focus session complete.");
+}
 
-    startPauseButton.addEventListener("click", () => {
-      if (timerInterval !== null) {
-        window.clearInterval(timerInterval);
-        timerInterval = null;
-        setTimerRunning(false);
-        return;
-      }
+startPauseButton.addEventListener("click", () => {
+  if (timerInterval !== null) {
+    window.clearInterval(timerInterval);
+    timerInterval = null;
+    setTimerRunning(false);
+    announceStatus("Focus session paused.");
+    return;
+  }
 
-      if (remainingSeconds === 0) {
-        remainingSeconds = focusDuration;
-        renderTimer();
-      }
+  const isRestarting = remainingSeconds === 0;
+  const isStartingFresh = remainingSeconds === focusDuration || isRestarting;
 
-      setTimerRunning(true);
-      timerInterval = window.setInterval(() => {
-        remainingSeconds -= 1;
-        renderTimer();
-        if (remainingSeconds === 0) finishTimer();
-      }, 1000);
-    });
+  if (isRestarting) {
+    remainingSeconds = focusDuration;
+    renderTimer();
+  }
 
-    document.getElementById("reset-timer").addEventListener("click", () => {
-      window.clearInterval(timerInterval);
-      timerInterval = null;
-      remainingSeconds = focusDuration;
-      renderTimer();
-      setTimerRunning(false);
-    });
+  setTimerRunning(true);
+  announceStatus(isStartingFresh ? "Focus session started." : "Focus session resumed.");
+  timerInterval = window.setInterval(() => {
+    remainingSeconds -= 1;
+    renderTimer();
+    if (remainingSeconds === 0) finishTimer();
+  }, 1000);
+});
+
+document.getElementById("reset-timer").addEventListener("click", () => {
+  window.clearInterval(timerInterval);
+  timerInterval = null;
+  remainingSeconds = focusDuration;
+  renderTimer();
+  setTimerRunning(false);
+  announceStatus("Focus session reset to 25 minutes.");
+});
 
     function renderTasks() {
       taskList.replaceChildren();
